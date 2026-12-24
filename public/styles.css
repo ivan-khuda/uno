@@ -50,7 +50,9 @@ body {
 body {
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 [hidden] {
@@ -66,6 +68,8 @@ select {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
@@ -107,8 +111,12 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
+  gap: 10px;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    10px
+    max(18px, env(safe-area-inset-left));
   background: rgba(7, 26, 20, 0.72);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -193,6 +201,36 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 7px;
+  border-radius: 7px;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.lang-btn:hover {
+  color: var(--text);
+}
+
+.lang-btn.is-active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 .conn-indicator {
@@ -869,11 +907,19 @@ select:focus-visible {
 .view-game {
   flex: 1;
   min-height: calc(100dvh - 57px);
+  width: 100%;
+  max-width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   gap: 8px;
   padding: 12px 14px max(12px, env(safe-area-inset-bottom));
-  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.view-game > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Opponents */
@@ -1371,11 +1417,14 @@ select:focus-visible {
   flex-direction: column;
   gap: 8px;
   padding-top: 6px;
+  width: 100%;
+  min-width: 0;
 }
 
 .dock-status-bar {
   width: 100%;
   max-width: 960px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -1452,14 +1501,19 @@ select:focus-visible {
 
 .hand-tray {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
+  row-gap: 10px;
   min-height: 158px;
-  padding: 22px 18px 8px;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
+  padding:
+    22px
+    max(18px, env(safe-area-inset-right))
+    8px
+    max(18px, env(safe-area-inset-left));
+  width: 100%;
+  min-width: 0;
+  overflow-x: visible;
 }
 
 .hand-card-btn {
@@ -1467,6 +1521,7 @@ select:focus-visible {
   background: none;
   padding: 0;
   margin: 0 -14px;
+  scroll-snap-align: center;
   transform-origin: bottom center;
   transition: transform 160ms cubic-bezier(0.2, 1.3, 0.4, 1), filter 160ms ease, z-index 0ms;
   position: relative;
@@ -1493,9 +1548,20 @@ select:focus-visible {
   box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(244, 190, 23, 0.55), var(--shadow-card);
 }
 
-.hand-card-btn.is-playable:hover,
+@media (hover: hover) and (pointer: fine) {
+  .hand-card-btn.is-playable:hover {
+    transform: translateY(-20px) scale(1.06);
+    z-index: 25;
+  }
+}
+
 .hand-card-btn.is-playable:focus-visible {
   transform: translateY(-20px) scale(1.06);
+  z-index: 25;
+}
+
+.hand-card-btn.is-playable:active {
+  transform: translateY(-14px) scale(1.02);
   z-index: 25;
 }
 
@@ -1845,12 +1911,78 @@ select:focus-visible {
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 720px) {
   .topbar {
-    padding: 8px 12px;
+    gap: 6px;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      8px
+      max(10px, env(safe-area-inset-left));
   }
 
   .brand-sub,
-  .conn-label {
+  .conn-label,
+  .room-pill-label {
     display: none;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .room-pill-code {
+    padding: 5px 9px;
+    font-size: 12px;
+    letter-spacing: 0.09em;
+  }
+
+  .conn-indicator {
+    padding: 5px;
+    background: transparent;
+  }
+
+  .view-home {
+    padding:
+      20px
+      max(14px, env(safe-area-inset-right))
+      max(36px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+    gap: 20px;
+  }
+
+  .view-lobby {
+    padding:
+      16px
+      max(12px, env(safe-area-inset-right))
+      max(30px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .lobby-card {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .lobby-top > div {
+    width: 100%;
+  }
+
+  .lobby-code-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .lobby-code-row .btn {
+    width: 100%;
+  }
+
+  .lobby-footer .btn-lg {
+    width: 100%;
   }
 
   .home-cards-grid,
@@ -1858,49 +1990,399 @@ select:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  /* Prevent iOS Safari auto-zoom on inputs < 16px */
+  input,
+  select,
+  .chat-form input {
+    font-size: 16px;
+  }
+
+  .view-game {
+    min-height: calc(100dvh - 54px);
+    padding:
+      8px
+      max(8px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    gap: 4px;
+  }
+
+  /* Single-row horizontal scroll so many opponents never push the table off screen */
+  .opponents-zone {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    justify-content: safe center;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 14px 8px 18px;
+    margin: -6px -4px -10px;
+    gap: 10px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .opponents-zone::-webkit-scrollbar {
+    display: none;
+  }
+
+  .opponent-seat {
+    flex: 0 0 auto;
+    min-width: 124px;
+    max-width: 164px;
+    padding: 7px 10px;
+  }
+
+  .table-center {
+    min-height: 224px;
+  }
+
   .arena-wrap {
-    width: 236px;
-    height: 236px;
+    width: 224px;
+    height: 224px;
   }
 
   .uno-card,
   .discard-pile {
-    width: 74px;
-    height: 108px;
+    width: 72px;
+    height: 106px;
   }
 
   .card-center {
-    font-size: 31px;
+    font-size: 30px;
+  }
+
+  .card-center.is-symbol {
+    font-size: 27px;
+  }
+
+  .card-center.is-wild {
+    font-size: 21px;
   }
 
   .card-back-oval span {
-    width: 56px;
-    height: 38px;
-    font-size: 15px;
+    width: 54px;
+    height: 36px;
+    font-size: 14px;
   }
 
   .piles-row {
-    gap: 16px;
+    gap: 14px;
   }
 
-  .opponent-seat {
-    min-width: 112px;
-    padding: 6px 9px;
+  .dock-status-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 2px;
+  }
+
+  .turn-banner {
+    font-size: 13px;
+    padding: 6px 12px;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .btn-uno {
+    padding: 8px 18px;
+    font-size: 13px;
   }
 
   .hand-tray {
-    justify-content: flex-start;
-    padding: 20px 14px 10px;
-    min-height: 140px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    align-content: flex-end;
+    overflow-x: visible;
+    padding: 12px 4px 6px;
+    gap: 8px 6px;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
   }
 
   .hand-card-btn {
-    margin: 0 -8px;
+    margin: 0;
+    transform: none !important;
+  }
+
+  .hand-card-btn.is-playable:active {
+    transform: scale(0.94) !important;
+  }
+
+  .hand-card-btn.is-playable:focus-visible {
+    transform: translateY(-4px) scale(1.03) !important;
   }
 
   .hand-card-btn .uno-card {
-    width: 70px;
-    height: 104px;
+    width: 58px;
+    height: 86px;
+    padding: 3px;
+    border-radius: 9px;
+  }
+
+  .hand-card-btn .card-center {
+    font-size: 24px;
+  }
+
+  .hand-card-btn .card-center.is-symbol {
+    font-size: 21px;
+  }
+
+  .hand-card-btn .card-center.is-wild {
+    font-size: 16px;
+  }
+
+  .hand-card-btn .card-corner {
+    font-size: 10px;
+  }
+
+  .hand-card-btn .card-shape {
+    font-size: 7px;
+  }
+
+  .toast-region {
+    top: max(62px, calc(env(safe-area-inset-top) + 56px));
+    bottom: auto;
+    width: min(92vw, 380px);
+  }
+
+  .toast {
+    text-align: center;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  /* Dialogs fit cleanly on phones */
+  .modal-dialog {
+    max-width: min(440px, 94vw);
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog-inner {
+    padding: 18px;
+  }
+
+  .color-choice {
+    padding: 16px 10px;
+  }
+}
+
+/* Bottom-sheet Chat / Log drawer on phones */
+@media (max-width: 640px) {
+  .side-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(68dvh, 460px);
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .drawer-body {
+    overscroll-behavior: contain;
+  }
+}
+
+/* Extra-narrow phones (iPhone SE, 360px Android) */
+@media (max-width: 480px) {
+  .topbar {
+    gap: 4px;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      8px
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .topbar-center {
+    min-width: 0;
+  }
+
+  body.in-room .brand-text {
+    display: none;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .brand-mark span {
+    font-size: 15px;
+  }
+
+  .room-pill-code {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .conn-indicator {
+    padding: 0;
+    width: 10px;
+    justify-content: center;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .lang-btn {
+    padding: 4px 5px;
+    font-size: 10px;
+  }
+
+  .btn-ghost-sm {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .lobby-code-row .btn-ghost-sm,
+  .lobby-code-row .btn-sm {
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+
+  .hero-cards {
+    height: 78px;
+    margin-bottom: 12px;
+  }
+
+  .hero-card {
+    width: 52px;
+    height: 74px;
+    font-size: 24px;
+  }
+
+  .arena-wrap {
+    width: 204px;
+    height: 204px;
+  }
+
+  .uno-card,
+  .discard-pile {
+    width: 66px;
+    height: 98px;
+  }
+
+  .card-center {
+    font-size: 27px;
+  }
+
+  .card-corner {
+    font-size: 11px;
+  }
+
+  .hand-tray {
+    gap: 6px 5px;
+    padding: 10px 2px 6px;
+  }
+
+  .hand-card-btn .uno-card {
+    width: 54px;
+    height: 80px;
+  }
+
+  .hand-card-btn .card-center {
+    font-size: 22px;
+  }
+
+  .hand-card-btn .card-center.is-symbol {
+    font-size: 19px;
+  }
+
+  .hand-card-btn .card-center.is-wild {
+    font-size: 14px;
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .view-game {
+    min-height: calc(100dvh - 46px);
+    padding-top: 4px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    gap: 2px;
+  }
+
+  .opponents-zone {
+    padding: 8px 6px 10px;
+  }
+
+  .opponent-seat {
+    padding: 5px 8px;
+    min-width: 110px;
+  }
+
+  .table-center {
+    min-height: 150px;
+  }
+
+  .arena-wrap {
+    width: 166px;
+    height: 166px;
+  }
+
+  .uno-card,
+  .discard-pile {
+    width: 56px;
+    height: 82px;
+  }
+
+  .card-center {
+    font-size: 22px;
+  }
+
+  .card-center.is-symbol {
+    font-size: 20px;
+  }
+
+  .card-center.is-wild {
+    font-size: 16px;
+  }
+
+  .card-back-oval span {
+    width: 42px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .active-color-pill {
+    bottom: -2px;
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+
+  .hand-tray {
+    min-height: 96px;
+    padding: 12px 12px 4px;
+  }
+
+  .hand-card-btn .uno-card {
+    width: 54px;
+    height: 80px;
   }
 }
 

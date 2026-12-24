@@ -1,3 +1,13 @@
+import {
+  STORAGE_LANG_KEY,
+  getInitialLang,
+  t,
+  tPlural,
+  localizeServerMessage,
+  localizeLogText,
+  localizeEventLabel,
+} from '/i18n.js';
+
 // ==================== CONSTANTS & HELPERS ====================
 const COLOR_SHAPES = {
   red: '●',
@@ -20,6 +30,8 @@ const SESSION_ID_KEY = 'uno_session_id';
 const SESSION_ROOM_KEY = 'uno_active_room';
 
 const appState = {
+  lang: getInitialLang(),
+  connStatus: 'connecting',
   ws: null,
   connected: false,
   reconnectAttempt: 0,
@@ -39,6 +51,10 @@ const appState = {
   activeDrawerTab: 'chat',
   hasUnreadChat: false,
 };
+
+function tr(key, vars) {
+  return t(appState.lang, key, vars);
+}
 
 // ==================== DOM REFS ====================
 const $ = (id) => document.getElementById(id);
@@ -114,6 +130,7 @@ const els = {
   chatMessages: $('chat-messages'),
   chatForm: $('chat-form'),
   chatInput: $('chat-input'),
+  reactHurry: $('react-hurry'),
   logList: $('log-list'),
 
   // Dialogs
@@ -131,6 +148,52 @@ const els = {
 
   toastRegion: $('toast-region'),
 };
+
+// ==================== I18N ====================
+function applyStaticTranslations() {
+  document.documentElement.lang = appState.lang;
+  document.title = tr('pageTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    node.textContent = tr(node.dataset.i18n);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    node.setAttribute('placeholder', tr(node.dataset.i18nPlaceholder));
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((node) => {
+    node.setAttribute('title', tr(node.dataset.i18nTitle));
+  });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+    node.setAttribute('aria-label', tr(node.dataset.i18nAria));
+  });
+
+  document.querySelectorAll('[data-timer-sec]').forEach((opt) => {
+    opt.textContent = tr('timerSeconds', { n: opt.dataset.timerSec });
+  });
+
+  if (els.reactHurry) {
+    els.reactHurry.dataset.react = tr('reactHurryText');
+  }
+
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    const active = btn.dataset.lang === appState.lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  updateConnectionLabel();
+}
+
+function setLanguage(lang) {
+  if (lang !== 'en' && lang !== 'uk') return;
+  appState.lang = lang;
+  localStorage.setItem(STORAGE_LANG_KEY, lang);
+  applyStaticTranslations();
+  render();
+}
 
 // ==================== SOUND SYNTH (Web Audio API) ====================
 let audioCtx = null;
@@ -212,11 +275,11 @@ function showToast(message, kind = 'info') {
 
 function getCardDisplay(card) {
   switch (card.value) {
-    case 'skip': return { center: '⊘', corner: '⊘', isSymbol: true, label: 'Skip' };
-    case 'reverse': return { center: '⇄', corner: '⇄', isSymbol: true, label: 'Reverse' };
-    case 'draw2': return { center: '+2', corner: '+2', isSymbol: true, label: 'Draw Two' };
-    case 'wild': return { center: 'WILD', corner: 'W', isWild: true, label: 'Wild' };
-    case 'wild4': return { center: '+4', corner: '+4', isWild: true, label: 'Wild Draw Four' };
+    case 'skip': return { center: '⊘', corner: '⊘', isSymbol: true, label: tr('card_skip') };
+    case 'reverse': return { center: '⇄', corner: '⇄', isSymbol: true, label: tr('card_reverse') };
+    case 'draw2': return { center: '+2', corner: '+2', isSymbol: true, label: tr('card_draw2') };
+    case 'wild': return { center: 'WILD', corner: 'W', isWild: true, label: tr('card_wild') };
+    case 'wild4': return { center: '+4', corner: '+4', isWild: true, label: tr('card_wild4') };
     default: return { center: card.value, corner: card.value, isSymbol: false, label: card.value };
   }
 }
@@ -285,21 +348,31 @@ function syncUrlRoomCode(code) {
 async function copyText(text, label) {
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${label} copied!`, 'success');
+    showToast(tr('copiedToast', { label }), 'success');
   } catch {
-    showToast(`Could not copy — value: ${text}`, 'info');
+    showToast(tr('copyFailToast', { text }), 'info');
   }
 }
 
 // ==================== WEBSOCKET CLIENT ====================
-function setConnectionStatus(status, label) {
-  els.connIndicator.dataset.status = status;
-  els.connLabel.textContent = label;
+function updateConnectionLabel() {
+  const map = {
+    connecting: 'connConnecting',
+    connected: 'connLive',
+    disconnected: 'connReconnecting',
+  };
+  els.connIndicator.dataset.status = appState.connStatus;
+  els.connLabel.textContent = tr(map[appState.connStatus] || 'connConnecting');
+}
+
+function setConnectionStatus(status) {
+  appState.connStatus = status;
+  updateConnectionLabel();
 }
 
 function send(payload) {
   if (!appState.ws || appState.ws.readyState !== WebSocket.OPEN) {
-    showToast('Not connected to server — reconnecting…', 'error');
+    showToast(tr('notConnectedToast'), 'error');
     return false;
   }
   appState.ws.send(JSON.stringify(payload));
@@ -310,7 +383,7 @@ function connect() {
   if (appState.ws && (appState.ws.readyState === WebSocket.OPEN || appState.ws.readyState === WebSocket.CONNECTING)) {
     return;
   }
-  setConnectionStatus('connecting', 'Connecting');
+  setConnectionStatus('connecting');
 
   const ws = new WebSocket(getWsUrl());
   appState.ws = ws;
@@ -318,9 +391,8 @@ function connect() {
   ws.addEventListener('open', () => {
     appState.connected = true;
     appState.reconnectAttempt = 0;
-    setConnectionStatus('connected', 'Live');
+    setConnectionStatus('connected');
 
-    // Auto-resume room if this tab was already seated.
     if (appState.activeRoomCode && appState.sessionId) {
       send({
         type: 'join_room',
@@ -346,7 +418,7 @@ function connect() {
   ws.addEventListener('close', () => {
     appState.connected = false;
     appState.ws = null;
-    setConnectionStatus('disconnected', 'Reconnecting');
+    setConnectionStatus('disconnected');
     if (appState.shouldAutoReconnect) {
       const delay = Math.min(8000, 600 * Math.pow(1.6, appState.reconnectAttempt));
       appState.reconnectAttempt += 1;
@@ -374,7 +446,7 @@ function handleServerMessage(msg) {
       sessionStorage.setItem(SESSION_ROOM_KEY, msg.roomCode);
       syncUrlRoomCode(msg.roomCode);
       if (msg.reconnected) {
-        showToast(`Reconnected to room ${msg.roomCode}!`, 'success');
+        showToast(tr('reconnectedToast', { code: msg.roomCode }), 'success');
       }
       break;
 
@@ -389,7 +461,7 @@ function handleServerMessage(msg) {
       closeDrawer();
       if (els.dialogResults.open) els.dialogResults.close();
       if (els.dialogColor.open) els.dialogColor.close();
-      if (msg.reason) showToast(msg.reason, 'error');
+      if (msg.reason) showToast(localizeServerMessage(appState.lang, msg.reason), 'error');
       els.chatMessages.textContent = '';
       render();
       break;
@@ -405,13 +477,13 @@ function handleServerMessage(msg) {
       appendChatMessage(msg);
       break;
 
-    case 'error':
-      showToast(msg.message || 'Action failed.', 'error');
-      // If our saved room vanished, drop back to home gracefully.
+    case 'error': {
+      const rawMsg = msg.message || '';
+      showToast(rawMsg ? localizeServerMessage(appState.lang, rawMsg) : tr('actionFailedToast'), 'error');
       if (
         appState.activeRoomCode &&
         !appState.roomState &&
-        String(msg.message || '').includes('not found')
+        String(rawMsg).includes('not found')
       ) {
         appState.activeRoomCode = null;
         sessionStorage.removeItem(SESSION_ROOM_KEY);
@@ -419,6 +491,7 @@ function handleServerMessage(msg) {
         render();
       }
       break;
+    }
   }
 }
 
@@ -472,9 +545,8 @@ function triggerEventFeedback(ev) {
     sfx.uno();
   }
 
-  els.eventCallout.textContent = ev.label;
+  els.eventCallout.textContent = localizeEventLabel(appState.lang, ev);
   els.eventCallout.hidden = false;
-  // Restart pop animation cleanly
   els.eventCallout.style.animation = 'none';
   void els.eventCallout.offsetWidth;
   els.eventCallout.style.animation = '';
@@ -488,6 +560,7 @@ function triggerEventFeedback(ev) {
 // ==================== RENDERING ====================
 function render() {
   const s = appState.roomState;
+  document.body.classList.toggle('in-room', Boolean(s));
 
   if (!s) {
     els.viewHome.hidden = false;
@@ -530,7 +603,7 @@ function renderOpenRooms() {
   list.textContent = '';
 
   if (appState.openRooms.length === 0) {
-    list.appendChild(el('div', 'empty-state', 'No public rooms open yet — host one above!'));
+    list.appendChild(el('div', 'empty-state', tr('noOpenRooms')));
     return;
   }
 
@@ -541,12 +614,12 @@ function renderOpenRooms() {
     info.appendChild(el('span', 'room-row-meta', `${room.hostName} · ${room.playerCount}/${room.maxPlayers}`));
 
     const chip = el('span', `status-chip ${room.status === 'playing' ? 'playing' : ''}`,
-      room.status === 'playing' ? 'In Game' : 'Open'
+      room.status === 'playing' ? tr('statusInGame') : tr('statusOpen')
     );
     info.appendChild(chip);
     row.appendChild(info);
 
-    const joinBtn = el('button', 'btn btn-secondary btn-sm', 'Join');
+    const joinBtn = el('button', 'btn btn-secondary btn-sm', tr('join'));
     joinBtn.type = 'button';
     joinBtn.disabled = room.status === 'playing' || room.playerCount >= room.maxPlayers;
     joinBtn.addEventListener('click', () => {
@@ -565,7 +638,7 @@ function renderOpenRooms() {
 function renderLobby(s) {
   const isHost = Boolean(s.you?.isHost);
   els.lobbyCode.textContent = s.roomCode;
-  els.lobbyCount.textContent = `${s.players.length} / 10 players`;
+  els.lobbyCount.textContent = tr('playersCount', { count: s.players.length, max: 10 });
   els.btnAddBot.hidden = !isHost;
   els.btnAddBot.disabled = s.players.length >= 10;
 
@@ -579,18 +652,18 @@ function renderLobby(s) {
     const main = el('div', 'player-row-main');
     main.appendChild(el('div', 'player-row-name', p.name));
     const subParts = [];
-    if (p.wins > 0) subParts.push(`${p.wins} win${p.wins === 1 ? '' : 's'}`);
-    if (p.score > 0) subParts.push(`${p.score} pts`);
-    if (!p.connected) subParts.push('Reconnecting…');
-    main.appendChild(el('div', 'player-row-sub', subParts.join(' · ') || 'Ready'));
+    if (p.wins > 0) subParts.push(tPlural(appState.lang, 'wins', p.wins));
+    if (p.score > 0) subParts.push(tr('pointsShort', { count: p.score }));
+    if (!p.connected) subParts.push(tr('reconnecting'));
+    main.appendChild(el('div', 'player-row-sub', subParts.join(' · ') || tr('ready')));
     li.appendChild(main);
 
-    if (p.isHost) li.appendChild(el('span', 'badge badge-host', 'Host'));
-    if (p.id === s.you?.id) li.appendChild(el('span', 'badge badge-you', 'You'));
-    if (p.isBot) li.appendChild(el('span', 'badge badge-bot', 'Bot'));
+    if (p.isHost) li.appendChild(el('span', 'badge badge-host', tr('badgeHost')));
+    if (p.id === s.you?.id) li.appendChild(el('span', 'badge badge-you', tr('badgeYou')));
+    if (p.isBot) li.appendChild(el('span', 'badge badge-bot', tr('badgeBot')));
 
     if (isHost && p.id !== s.you?.id) {
-      const kick = el('button', 'kick-btn', 'Remove');
+      const kick = el('button', 'kick-btn', tr('remove'));
       kick.type = 'button';
       kick.addEventListener('click', () => {
         send({ type: 'kick_player', targetId: p.id });
@@ -611,20 +684,18 @@ function renderLobby(s) {
   els.settingDrawUntil.disabled = !isHost;
   els.settingPublic.disabled = !isHost;
   els.settingTimer.disabled = !isHost;
-  els.settingsHint.textContent = isHost ? 'Changes sync live' : 'Only host can edit';
+  els.settingsHint.textContent = isHost ? tr('settingsSyncLive') : tr('settingsHostOnly');
 
   const canStart = isHost && s.players.length >= 2;
   els.btnStartGame.disabled = !canStart;
   els.btnStartGame.hidden = !isHost;
 
   if (s.players.length < 2) {
-    els.lobbyStatusMsg.textContent = isHost
-      ? 'Invite a friend or click “+ Add Bot” to start.'
-      : 'Waiting for more players to join…';
+    els.lobbyStatusMsg.textContent = isHost ? tr('lobbyNeedMoreHost') : tr('lobbyNeedMoreGuest');
   } else if (isHost) {
-    els.lobbyStatusMsg.textContent = `Ready to play with ${s.players.length} players!`;
+    els.lobbyStatusMsg.textContent = tPlural(appState.lang, 'lobbyReadyHost', s.players.length);
   } else {
-    els.lobbyStatusMsg.textContent = 'Waiting for the host to start the game…';
+    els.lobbyStatusMsg.textContent = tr('lobbyWaitingHostStart');
   }
 }
 
@@ -639,7 +710,7 @@ function renderGame(s) {
 
   els.activeColorPill.dataset.color = activeColor;
   els.activeColorShape.textContent = COLOR_SHAPES[activeColor] || '';
-  els.activeColorLabel.textContent = activeColor.toUpperCase();
+  els.activeColorLabel.textContent = tr(`color_${activeColor}`).toUpperCase();
 
   // Pending stack badge
   if (g.pendingDraw > 0) {
@@ -649,7 +720,7 @@ function renderGame(s) {
     els.pendingBadge.hidden = true;
   }
 
-  // Opponents (rotate order so the next player after you appears cleanly from left to right)
+  // Opponents
   const myIdx = s.players.findIndex((p) => p.id === s.you?.id);
   const opponents = [];
   for (let i = 1; i < s.players.length; i++) {
@@ -684,7 +755,7 @@ function renderGame(s) {
     }
 
     if (p.unoVulnerable && s.status === 'playing') {
-      const catchBtn = el('button', 'catch-btn', 'CATCH! +2');
+      const catchBtn = el('button', 'catch-btn', tr('catchBtn'));
       catchBtn.type = 'button';
       catchBtn.addEventListener('click', () => {
         send({ type: 'catch_uno', targetId: p.id });
@@ -714,15 +785,15 @@ function renderGame(s) {
   els.btnDrawPile.classList.toggle('should-draw', mustDraw || noMoves);
   if (isMyTurn && g.pendingDraw > 0) {
     els.drawHint.hidden = false;
-    els.drawHint.textContent = `Draw +${g.pendingDraw}`;
+    els.drawHint.textContent = tr('drawPenaltyHint', { n: g.pendingDraw });
   } else if (noMoves) {
     els.drawHint.hidden = false;
-    els.drawHint.textContent = 'Draw (D)';
+    els.drawHint.textContent = tr('drawKeyHint');
   } else {
     els.drawHint.hidden = true;
   }
 
-  // Discard pile (show up to last 4 cards slightly fanned for tactile stack feel)
+  // Discard pile
   els.discardPile.textContent = '';
   const stack = g.recentDiscards || (g.topCard ? [g.topCard] : []);
   stack.forEach((card, idx) => {
@@ -738,23 +809,23 @@ function renderGame(s) {
   if (isMyTurn) {
     if (g.pendingDraw > 0) {
       els.turnText.textContent = s.you.playableCardIds.length > 0
-        ? `Stack +2/+4 or draw ${g.pendingDraw}!`
-        : `Draw ${g.pendingDraw} penalty cards`;
+        ? tr('turnStackOrDraw', { n: g.pendingDraw })
+        : tPlural(appState.lang, 'turnMustDrawPenalty', g.pendingDraw, { n: g.pendingDraw });
     } else if (s.you.canPass) {
-      els.turnText.textContent = 'Play drawn card or keep it';
+      els.turnText.textContent = tr('turnPlayOrKeep');
     } else {
-      els.turnText.textContent = 'Your turn!';
+      els.turnText.textContent = tr('turnYourTurn');
     }
   } else {
     const activePlayer = s.players.find((p) => p.id === g.currentPlayerId);
-    els.turnText.textContent = activePlayer ? `${activePlayer.name}'s turn` : 'Waiting…';
+    els.turnText.textContent = activePlayer ? tr('turnOther', { name: activePlayer.name }) : tr('waiting');
   }
 
   // Pass & UNO buttons
   els.btnPass.hidden = !s.you?.canPass;
   els.btnUno.disabled = !s.you?.canCallUno;
 
-  // Hand tray (group colors cleanly while keeping playable cards crystal clear)
+  // Hand tray
   const hand = s.you?.hand || [];
   const playableSet = new Set(s.you?.playableCardIds || []);
   const drawnId = s.you?.drawnPlayableCardId || null;
@@ -776,21 +847,21 @@ function renderGame(s) {
     if (drawnId === card.id) btn.classList.add('is-drawn-highlight');
 
     const label = getCardDisplay(card);
-    btn.setAttribute('aria-label', `${card.color} ${label.label}${isPlayable ? ' (playable)' : ''}`);
+    const colorName = tr(`color_${card.color}`);
+    btn.setAttribute('aria-label', `${colorName} ${label.label}${isPlayable ? tr('playableSuffix') : ''}`);
     btn.disabled = !isPlayable;
 
-    // Subtle fan arc when many cards
     if (sortedHand.length >= 3 && sortedHand.length <= 12) {
       const mid = (sortedHand.length - 1) / 2;
       const offset = idx - mid;
       const angle = offset * 1.4;
       const drop = Math.abs(offset) * 1.8;
       btn.style.transform = `translateY(${drop.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`;
-      btn.addEventListener('pointerenter', () => {
-        if (isPlayable) btn.style.transform = '';
+      btn.addEventListener('pointerenter', (e) => {
+        if (isPlayable && e.pointerType === 'mouse') btn.style.transform = '';
       });
-      btn.addEventListener('pointerleave', () => {
-        if (isPlayable) {
+      btn.addEventListener('pointerleave', (e) => {
+        if (isPlayable && e.pointerType === 'mouse') {
           btn.style.transform = `translateY(${drop.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`;
         }
       });
@@ -809,8 +880,8 @@ function renderResults(s) {
   if (!res) return;
 
   const isMe = res.winnerId === s.you?.id;
-  els.resultsTitle.textContent = isMe ? 'You won! 🎉' : `${res.winnerName} wins!`;
-  els.resultsSub.textContent = `Round ${res.roundNumber} · +${res.pointsEarned} points earned`;
+  els.resultsTitle.textContent = isMe ? tr('resultsYouWon') : tr('resultsOtherWon', { name: res.winnerName });
+  els.resultsSub.textContent = tr('resultsSub', { round: res.roundNumber, points: res.pointsEarned });
 
   els.resultsTbody.textContent = '';
   const merged = res.breakdown
@@ -821,13 +892,13 @@ function renderResults(s) {
     .sort((a, b) => b.total - a.total);
 
   for (const row of merged) {
-    const tr = el('tr');
+    const trEl = el('tr');
     const nameTd = el('td', '', row.id === res.winnerId ? `★ ${row.name}` : row.name);
-    tr.appendChild(nameTd);
-    tr.appendChild(el('td', '', String(row.cardsLeft)));
-    tr.appendChild(el('td', '', row.id === res.winnerId ? `+${res.pointsEarned}` : '0'));
-    tr.appendChild(el('td', '', String(row.total)));
-    els.resultsTbody.appendChild(tr);
+    trEl.appendChild(nameTd);
+    trEl.appendChild(el('td', '', String(row.cardsLeft)));
+    trEl.appendChild(el('td', '', row.id === res.winnerId ? `+${res.pointsEarned}` : '0'));
+    trEl.appendChild(el('td', '', String(row.total)));
+    els.resultsTbody.appendChild(trEl);
   }
 
   const isHost = Boolean(s.you?.isHost);
@@ -844,7 +915,7 @@ function renderLogs(logs) {
   els.logList.textContent = '';
   for (let i = logs.length - 1; i >= 0; i--) {
     const entry = logs[i];
-    const li = el('li', `kind-${entry.kind}`, entry.text);
+    const li = el('li', `kind-${entry.kind}`, localizeLogText(appState.lang, entry.text));
     els.logList.appendChild(li);
   }
 }
@@ -873,7 +944,7 @@ function updateTurnTimers() {
   if (s?.status === 'playing' && endsAt) {
     const remainingSec = Math.max(0, Math.ceil((endsAt - now) / 1000));
     els.turnTimerPill.hidden = false;
-    els.turnTimerPill.textContent = `${remainingSec}s`;
+    els.turnTimerPill.textContent = tr('timerSeconds', { n: remainingSec });
     els.turnTimerPill.classList.toggle('is-low', remainingSec <= 5);
   } else {
     els.turnTimerPill.hidden = true;
@@ -936,6 +1007,13 @@ function switchDrawerTab(tab) {
   }
 }
 
+// Language switch
+document.querySelectorAll('.lang-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setLanguage(btn.dataset.lang);
+  });
+});
+
 // Home forms
 els.formCreateRoom.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -953,7 +1031,7 @@ els.formJoinRoom.addEventListener('submit', (e) => {
   ensureAudio();
   const code = els.joinCodeInput.value.trim().toUpperCase();
   if (code.length !== 5) {
-    showToast('Enter a valid 5-character room code.', 'error');
+    showToast(tr('invalidRoomCodeToast'), 'error');
     els.joinCodeInput.focus();
     return;
   }
@@ -978,17 +1056,17 @@ els.btnRefreshRooms.addEventListener('click', () => {
 
 // Lobby buttons
 els.btnCopyCode.addEventListener('click', () => {
-  if (appState.roomState) copyText(appState.roomState.roomCode, 'Room code');
+  if (appState.roomState) copyText(appState.roomState.roomCode, tr('labelRoomCode'));
 });
 
 els.topbarCopyCode.addEventListener('click', () => {
-  if (appState.roomState) copyText(appState.roomState.roomCode, 'Room code');
+  if (appState.roomState) copyText(appState.roomState.roomCode, tr('labelRoomCode'));
 });
 
 els.btnCopyLink.addEventListener('click', () => {
   if (!appState.roomState) return;
   const url = `${window.location.origin}/?room=${appState.roomState.roomCode}`;
-  copyText(url, 'Invite link');
+  copyText(url, tr('labelInviteLink'));
 });
 
 els.btnAddBot.addEventListener('click', () => {
@@ -1142,5 +1220,6 @@ if (urlRoom && !appState.activeRoomCode) {
   els.joinCodeInput.value = urlRoom.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 }
 
+applyStaticTranslations();
 render();
 connect();

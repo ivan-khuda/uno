@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f3d2e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>UNO Tabletop — Multiplayer Rooms</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
@@ -18,13 +21,13 @@
       </div>
       <div class="brand-text">
         <span class="brand-title">UNO</span>
-        <span class="brand-sub">Tabletop Rooms</span>
+        <span class="brand-sub" data-i18n="brandSub">Tabletop Rooms</span>
       </div>
     </div>
 
     <div class="topbar-center" id="topbar-room-badge" hidden>
-      <span class="room-pill-label">Room</span>
-      <button type="button" class="room-pill-code" id="topbar-copy-code" title="Copy room code">
+      <span class="room-pill-label" data-i18n="room">Room</span>
+      <button type="button" class="room-pill-code" id="topbar-copy-code" title="Copy room code" data-i18n-title="copyRoomCodeTitle">
         <span id="topbar-code-text">-----</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -34,11 +37,15 @@
     </div>
 
     <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Switch language" data-i18n-aria="langSwitchAria">
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+      </div>
       <div class="conn-indicator" id="conn-indicator" data-status="connecting" title="WebSocket status">
         <span class="conn-dot" aria-hidden="true"></span>
         <span class="conn-label" id="conn-label">Connecting</span>
       </div>
-      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle sound effects" title="Sound effects">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle sound effects" title="Sound effects" data-i18n-aria="soundToggleAria" data-i18n-title="soundToggleTitle">
         <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -50,26 +57,26 @@
           <line x1="17" y1="9" x2="23" y2="15"/>
         </svg>
       </button>
-      <button type="button" class="icon-btn" id="btn-rules" aria-label="Rules" title="Rules">
+      <button type="button" class="icon-btn" id="btn-rules" aria-label="Rules" title="Rules" data-i18n-aria="rulesAria" data-i18n-title="rulesTitle">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
           <line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
       </button>
-      <button type="button" class="icon-btn" id="btn-chat-toggle" aria-label="Toggle chat and game log" title="Chat &amp; Log" hidden>
+      <button type="button" class="icon-btn" id="btn-chat-toggle" aria-label="Toggle chat and game log" title="Chat &amp; Log" data-i18n-aria="chatToggleAria" data-i18n-title="chatToggleTitle" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
         <span class="chat-dot" id="chat-unread-dot" hidden></span>
       </button>
-      <button type="button" class="btn-ghost-sm" id="btn-leave-room" hidden>Leave</button>
+      <button type="button" class="btn-ghost-sm" id="btn-leave-room" data-i18n="leave" hidden>Leave</button>
     </div>
   </header>
 
   <main class="main-shell">
     <!-- ==================== VIEW 1: HOME ==================== -->
-    <section class="view view-home" id="view-home" aria-label="Lobby">
+    <section class="view view-home" id="view-home" aria-label="Lobby" data-i18n-aria="homeRegionAria">
       <div class="hero">
         <div class="hero-cards" aria-hidden="true">
           <div class="hero-card hero-card-red"><span>7</span></div>
@@ -77,18 +84,19 @@
           <div class="hero-card hero-card-blue"><span>+2</span></div>
           <div class="hero-card hero-card-green"><span>⊘</span></div>
         </div>
-        <h1>Play UNO with friends,<br>anywhere in real time.</h1>
-        <p class="hero-sub">Create a private or public room, share the 5-letter link, and play live over WebSockets. Add bots anytime to test or fill seats.</p>
+        <h1><span data-i18n="heroTitleLine1">Play UNO with friends,</span><br><span data-i18n="heroTitleLine2">anywhere in real time.</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">Create a private or public room, share the 5-letter link, and play live over WebSockets. Add bots anytime to test or fill seats.</p>
       </div>
 
       <div class="home-panel">
         <div class="field-group name-field">
-          <label for="player-name-input">Your nickname</label>
+          <label for="player-name-input" data-i18n="nicknameLabel">Your nickname</label>
           <input
             id="player-name-input"
             type="text"
             maxlength="18"
             placeholder="e.g. Alex"
+            data-i18n-placeholder="nicknamePlaceholder"
             autocomplete="nickname"
             spellcheck="false"
           >
@@ -96,20 +104,20 @@
 
         <div class="home-cards-grid">
           <form class="action-card" id="form-create-room">
-            <h2>Host a new room</h2>
-            <p class="card-desc">You control stacking, draw rules, turn timer, and bots.</p>
+            <h2 data-i18n="hostRoomTitle">Host a new room</h2>
+            <p class="card-desc" data-i18n="hostRoomDesc">You control stacking, draw rules, turn timer, and bots.</p>
             <label class="toggle-row inline-toggle">
               <input type="checkbox" id="create-public" checked>
-              <span>List in open rooms</span>
+              <span data-i18n="listOpenRooms">List in open rooms</span>
             </label>
-            <button type="submit" class="btn btn-primary btn-block" id="btn-create-room">
+            <button type="submit" class="btn btn-primary btn-block" id="btn-create-room" data-i18n="createRoomBtn">
               Create Room
             </button>
           </form>
 
           <form class="action-card" id="form-join-room">
-            <h2>Join with a code</h2>
-            <p class="card-desc">Enter the 5-character room code shared by your friend.</p>
+            <h2 data-i18n="joinCodeTitle">Join with a code</h2>
+            <p class="card-desc" data-i18n="joinCodeDesc">Enter the 5-character room code shared by your friend.</p>
             <input
               id="join-code-input"
               class="code-input"
@@ -120,8 +128,9 @@
               autocapitalize="characters"
               spellcheck="false"
               aria-label="Room code"
+              data-i18n-aria="roomCodeAria"
             >
-            <button type="submit" class="btn btn-secondary btn-block" id="btn-join-room">
+            <button type="submit" class="btn btn-secondary btn-block" id="btn-join-room" data-i18n="joinRoomBtn">
               Join Room
             </button>
           </form>
@@ -129,28 +138,28 @@
 
         <div class="open-rooms-card">
           <div class="open-rooms-header">
-            <h2>Open rooms</h2>
-            <button type="button" class="btn-link" id="btn-refresh-rooms">Refresh</button>
+            <h2 data-i18n="openRoomsTitle">Open rooms</h2>
+            <button type="button" class="btn-link" id="btn-refresh-rooms" data-i18n="refresh">Refresh</button>
           </div>
           <div class="open-rooms-list" id="open-rooms-list" aria-live="polite">
-            <div class="empty-state">No public rooms open yet — host one above!</div>
+            <div class="empty-state" data-i18n="noOpenRooms">No public rooms open yet — host one above!</div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: WAITING ROOM ==================== -->
-    <section class="view view-lobby" id="view-lobby" hidden aria-label="Waiting room">
+    <section class="view view-lobby" id="view-lobby" hidden aria-label="Waiting room" data-i18n-aria="waitingRegionAria">
       <div class="lobby-card">
         <div class="lobby-top">
           <div>
-            <span class="eyebrow">Room Code</span>
+            <span class="eyebrow" data-i18n="roomCodeEyebrow">Room Code</span>
             <div class="lobby-code-row">
               <h1 class="lobby-code" id="lobby-code">-----</h1>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-link">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-link" data-i18n="copyInviteLink">
                 Copy Invite Link
               </button>
-              <button type="button" class="btn btn-ghost-sm" id="btn-copy-code">
+              <button type="button" class="btn btn-ghost-sm" id="btn-copy-code" data-i18n="copyCode">
                 Copy Code
               </button>
             </div>
@@ -161,53 +170,53 @@
         <div class="lobby-grid">
           <div class="lobby-section">
             <div class="section-head">
-              <h2>Players</h2>
-              <button type="button" class="btn btn-ghost-sm" id="btn-add-bot" hidden>+ Add Bot</button>
+              <h2 data-i18n="playersHeading">Players</h2>
+              <button type="button" class="btn btn-ghost-sm" id="btn-add-bot" data-i18n="addBot" hidden>+ Add Bot</button>
             </div>
             <ul class="players-list" id="lobby-players-list"></ul>
           </div>
 
           <div class="lobby-section">
             <div class="section-head">
-              <h2>House Rules</h2>
-              <span class="host-hint" id="settings-hint">Only host can edit</span>
+              <h2 data-i18n="houseRulesHeading">House Rules</h2>
+              <span class="host-hint" id="settings-hint" data-i18n="settingsHostOnly">Only host can edit</span>
             </div>
 
             <div class="settings-list">
               <label class="toggle-row">
                 <div>
-                  <strong>Stack +2 &amp; +4</strong>
-                  <small>Chain draw cards onto the next player</small>
+                  <strong data-i18n="settingStackTitle">Stack +2 &amp; +4</strong>
+                  <small data-i18n="settingStackDesc">Chain draw cards onto the next player</small>
                 </div>
                 <input type="checkbox" id="setting-stacking">
               </label>
 
               <label class="toggle-row">
                 <div>
-                  <strong>Draw until playable</strong>
-                  <small>Keep drawing until a card matches</small>
+                  <strong data-i18n="settingDrawUntilTitle">Draw until playable</strong>
+                  <small data-i18n="settingDrawUntilDesc">Keep drawing until a card matches</small>
                 </div>
                 <input type="checkbox" id="setting-draw-until">
               </label>
 
               <label class="toggle-row">
                 <div>
-                  <strong>Public room</strong>
-                  <small>Show this room in the lobby browser</small>
+                  <strong data-i18n="settingPublicTitle">Public room</strong>
+                  <small data-i18n="settingPublicDesc">Show this room in the lobby browser</small>
                 </div>
                 <input type="checkbox" id="setting-public">
               </label>
 
               <label class="select-row" for="setting-timer">
                 <div>
-                  <strong>Turn timer</strong>
-                  <small>Auto-draw when time expires</small>
+                  <strong data-i18n="settingTimerTitle">Turn timer</strong>
+                  <small data-i18n="settingTimerDesc">Auto-draw when time expires</small>
                 </div>
                 <select id="setting-timer">
-                  <option value="0">Off</option>
-                  <option value="20">20s</option>
-                  <option value="30">30s</option>
-                  <option value="45">45s</option>
+                  <option value="0" data-i18n="timerOff">Off</option>
+                  <option value="20" data-timer-sec="20">20s</option>
+                  <option value="30" data-timer-sec="30">30s</option>
+                  <option value="45" data-timer-sec="45">45s</option>
                 </select>
               </label>
             </div>
@@ -216,7 +225,7 @@
 
         <div class="lobby-footer">
           <div class="lobby-status-msg" id="lobby-status-msg">Waiting for at least 2 players…</div>
-          <button type="button" class="btn btn-primary btn-lg" id="btn-start-game" disabled>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-game" data-i18n="startGame" disabled>
             Start Game
           </button>
         </div>
@@ -224,9 +233,9 @@
     </section>
 
     <!-- ==================== VIEW 3: GAME TABLE ==================== -->
-    <section class="view view-game" id="view-game" hidden aria-label="UNO game table">
+    <section class="view view-game" id="view-game" hidden aria-label="UNO game table" data-i18n-aria="gameRegionAria">
       <!-- Opponents seated around the top/sides -->
-      <div class="opponents-zone" id="opponents-zone" aria-label="Other players"></div>
+      <div class="opponents-zone" id="opponents-zone" aria-label="Other players" data-i18n-aria="otherPlayersAria"></div>
 
       <!-- Center arena: direction ring, draw pile, discard pile, status -->
       <div class="table-center">
@@ -242,15 +251,15 @@
           </svg>
 
           <div class="piles-row">
-            <button type="button" class="draw-pile-btn" id="btn-draw-pile" aria-label="Draw card">
+            <button type="button" class="draw-pile-btn" id="btn-draw-pile" aria-label="Draw card" data-i18n-aria="drawCardAria">
               <div class="uno-card card-back pile-card">
                 <span class="card-back-oval"><span>UNO</span></span>
               </div>
               <span class="pile-count" id="draw-count">0</span>
-              <span class="pile-hint" id="draw-hint" hidden>Draw</span>
+              <span class="pile-hint" id="draw-hint" data-i18n="drawLabel" hidden>Draw</span>
             </button>
 
-            <div class="discard-pile" id="discard-pile" aria-label="Discard pile"></div>
+            <div class="discard-pile" id="discard-pile" aria-label="Discard pile" data-i18n-aria="discardPileAria"></div>
           </div>
 
           <div class="active-color-pill" id="active-color-pill" data-color="red">
@@ -271,7 +280,7 @@
           </div>
 
           <div class="dock-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-pass" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pass" data-i18n="keepAndPass" hidden>
               Keep &amp; Pass
             </button>
             <button type="button" class="btn-uno" id="btn-uno" disabled>
@@ -280,33 +289,33 @@
           </div>
         </div>
 
-        <div class="hand-tray" id="hand-tray" aria-label="Your cards"></div>
+        <div class="hand-tray" id="hand-tray" aria-label="Your cards" data-i18n-aria="yourCardsAria"></div>
       </div>
     </section>
   </main>
 
   <!-- Slide-out Chat & Activity Log drawer -->
-  <aside class="side-drawer" id="side-drawer" aria-label="Chat and game log" hidden>
+  <aside class="side-drawer" id="side-drawer" aria-label="Chat and game log" data-i18n-aria="drawerAria" hidden>
     <div class="drawer-header">
       <div class="drawer-tabs" role="tablist">
-        <button type="button" class="drawer-tab is-active" id="tab-chat" role="tab" aria-selected="true">Chat</button>
-        <button type="button" class="drawer-tab" id="tab-log" role="tab" aria-selected="false">Game Log</button>
+        <button type="button" class="drawer-tab is-active" id="tab-chat" role="tab" aria-selected="true" data-i18n="tabChat">Chat</button>
+        <button type="button" class="drawer-tab" id="tab-log" role="tab" aria-selected="false" data-i18n="tabLog">Game Log</button>
       </div>
-      <button type="button" class="icon-btn" id="btn-drawer-close" aria-label="Close drawer">✕</button>
+      <button type="button" class="icon-btn" id="btn-drawer-close" aria-label="Close drawer" data-i18n-aria="closeDrawerAria">✕</button>
     </div>
 
     <div class="drawer-body" id="drawer-chat-panel">
       <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
-      <div class="quick-reactions" aria-label="Quick reactions">
+      <div class="quick-reactions" aria-label="Quick reactions" data-i18n-aria="quickReactionsAria">
         <button type="button" class="react-btn" data-react="🔥">🔥</button>
         <button type="button" class="react-btn" data-react="😂">😂</button>
         <button type="button" class="react-btn" data-react="😱">😱</button>
         <button type="button" class="react-btn" data-react="GG!">GG!</button>
-        <button type="button" class="react-btn" data-react="Hurry! ⏳">Hurry!</button>
+        <button type="button" class="react-btn" id="react-hurry" data-react="Hurry! ⏳" data-i18n="reactHurry">Hurry!</button>
       </div>
       <form class="chat-form" id="chat-form">
-        <input id="chat-input" type="text" maxlength="120" placeholder="Send a message…" autocomplete="off">
-        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        <input id="chat-input" type="text" maxlength="120" placeholder="Send a message…" data-i18n-placeholder="chatPlaceholder" autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-sm" data-i18n="send">Send</button>
       </form>
     </div>
 
@@ -318,27 +327,27 @@
   <!-- ==================== DIALOG: WILD COLOR PICKER ==================== -->
   <dialog class="modal-dialog color-dialog" id="dialog-color">
     <form method="dialog" class="dialog-inner">
-      <h2>Choose a color</h2>
-      <p class="dialog-sub">Pick the next active color (keys 1–4 or R/Y/G/B)</p>
+      <h2 data-i18n="colorDialogTitle">Choose a color</h2>
+      <p class="dialog-sub" data-i18n="colorDialogSub">Pick the next active color (keys 1–4 or R/Y/G/B)</p>
       <div class="color-grid">
         <button type="button" class="color-choice color-red" data-color="red">
           <span class="choice-symbol" aria-hidden="true">●</span>
-          <span>Red</span>
+          <span data-i18n="color_red">Red</span>
         </button>
         <button type="button" class="color-choice color-yellow" data-color="yellow">
           <span class="choice-symbol" aria-hidden="true">▲</span>
-          <span>Yellow</span>
+          <span data-i18n="color_yellow">Yellow</span>
         </button>
         <button type="button" class="color-choice color-green" data-color="green">
           <span class="choice-symbol" aria-hidden="true">◆</span>
-          <span>Green</span>
+          <span data-i18n="color_green">Green</span>
         </button>
         <button type="button" class="color-choice color-blue" data-color="blue">
           <span class="choice-symbol" aria-hidden="true">■</span>
-          <span>Blue</span>
+          <span data-i18n="color_blue">Blue</span>
         </button>
       </div>
-      <button type="button" class="btn btn-ghost-sm modal-cancel" id="btn-color-cancel">Cancel</button>
+      <button type="button" class="btn btn-ghost-sm modal-cancel" id="btn-color-cancel" data-i18n="cancel">Cancel</button>
     </form>
   </dialog>
 
@@ -353,10 +362,10 @@
         <table class="scoreboard">
           <thead>
             <tr>
-              <th>Player</th>
-              <th>Cards</th>
-              <th>+Pts</th>
-              <th>Total</th>
+              <th data-i18n="colPlayer">Player</th>
+              <th data-i18n="colCards">Cards</th>
+              <th data-i18n="colPts">+Pts</th>
+              <th data-i18n="colTotal">Total</th>
             </tr>
           </thead>
           <tbody id="results-tbody"></tbody>
@@ -364,9 +373,9 @@
       </div>
 
       <div class="results-actions">
-        <button type="button" class="btn btn-primary" id="btn-next-round" hidden>Play Again</button>
-        <button type="button" class="btn btn-secondary" id="btn-back-lobby" hidden>Back to Lobby</button>
-        <span class="waiting-host-note" id="results-wait-note" hidden>Waiting for host to start the next round…</span>
+        <button type="button" class="btn btn-primary" id="btn-next-round" data-i18n="playAgain" hidden>Play Again</button>
+        <button type="button" class="btn btn-secondary" id="btn-back-lobby" data-i18n="backToLobby" hidden>Back to Lobby</button>
+        <span class="waiting-host-note" id="results-wait-note" data-i18n="waitingHostNextRound" hidden>Waiting for host to start the next round…</span>
       </div>
     </div>
   </dialog>
@@ -375,16 +384,36 @@
   <dialog class="modal-dialog rules-dialog" id="dialog-rules">
     <div class="dialog-inner">
       <div class="rules-head">
-        <h2>Quick Rules</h2>
-        <button type="button" class="icon-btn" id="btn-rules-close" aria-label="Close rules">✕</button>
+        <h2 data-i18n="rulesTitleHeading">Quick Rules</h2>
+        <button type="button" class="icon-btn" id="btn-rules-close" aria-label="Close rules" data-i18n-aria="closeRulesAria">✕</button>
       </div>
       <ul class="rules-list">
-        <li><strong>Match:</strong> Play a card matching the top card's <em>color</em>, <em>number/symbol</em>, or play a <em>Wild</em>.</li>
-        <li><strong>Action cards:</strong> <strong>Skip (⊘)</strong> skips the next player. <strong>Reverse (⇄)</strong> flips turn order (acts as Skip with 2 players). <strong>+2</strong> and <strong>Wild +4</strong> force draws.</li>
-        <li><strong>Stacking (optional):</strong> When enabled, stack <code>+2</code> onto <code>+2</code>, or <code>+4</code> onto <code>+2/+4</code>.</li>
-        <li><strong>Call UNO!:</strong> Press <strong>UNO!</strong> (or key <code>U</code>) when you have 1 card (or 2 on your turn). If someone forgets, click <strong>CATCH!</strong> on them for +2 penalty cards!</li>
-        <li><strong>Color-blind friendly:</strong> Each color also has a unique shape — Red ●, Yellow ▲, Green ◆, Blue ■.</li>
-        <li><strong>Shortcuts:</strong> <code>D</code> draw/pass · <code>U</code> call UNO · <code>1–4</code> pick wild color.</li>
+        <li>
+          <strong data-i18n="rulesMatchLabel">Match:</strong>
+          <span data-i18n="rulesMatchBody1">Play a card matching the top card's </span><em data-i18n="rulesMatchColor">color</em>, <em data-i18n="rulesMatchNumber">number/symbol</em><span data-i18n="rulesMatchOrPlay">, or play a </span><em data-i18n="rulesMatchWild">Wild</em>.
+        </li>
+        <li>
+          <strong data-i18n="rulesActionsLabel">Action cards:</strong>
+          <strong data-i18n="rulesActionsSkip">Skip (⊘)</strong><span data-i18n="rulesActionsSkipBody"> skips the next player. </span>
+          <strong data-i18n="rulesActionsReverse">Reverse (⇄)</strong><span data-i18n="rulesActionsReverseBody"> flips turn order (acts as Skip with 2 players). </span>
+          <strong>+2</strong><span data-i18n="rulesActionsDraw"> and </span><strong>+4</strong><span data-i18n="rulesActionsDrawBody"> force draws.</span>
+        </li>
+        <li>
+          <strong data-i18n="rulesStackLabel">Stacking (optional):</strong>
+          <span data-i18n="rulesStackBody1">When enabled, stack </span><code>+2</code><span data-i18n="rulesStackBody2"> onto </span><code>+2</code><span data-i18n="rulesStackBody3">, or </span><code>+4</code><span data-i18n="rulesStackBody4"> onto </span><code>+2/+4</code>.
+        </li>
+        <li>
+          <strong data-i18n="rulesUnoLabel">Call UNO!:</strong>
+          <span data-i18n="rulesUnoBody1">Press </span><strong>UNO!</strong><span data-i18n="rulesUnoBody2"> (or key </span><code>U</code><span data-i18n="rulesUnoBody3">) when you have 1 card (or 2 on your turn). If someone forgets, click </span><strong>CATCH!</strong><span data-i18n="rulesUnoBody4"> on them for +2 penalty cards!</span>
+        </li>
+        <li>
+          <strong data-i18n="rulesColorblindLabel">Color-blind friendly:</strong>
+          <span data-i18n="rulesColorblindBody">Each color also has a unique shape — Red ●, Yellow ▲, Green ◆, Blue ■.</span>
+        </li>
+        <li>
+          <strong data-i18n="rulesShortcutsLabel">Shortcuts:</strong>
+          <code>D</code><span data-i18n="rulesShortcutsDraw"> draw/pass · </span><code>U</code><span data-i18n="rulesShortcutsUno"> call UNO · </span><code>1–4</code><span data-i18n="rulesShortcutsColor"> pick wild color.</span>
+        </li>
       </ul>
     </div>
   </dialog>
