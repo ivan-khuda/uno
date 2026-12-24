@@ -1,0 +1,6 @@
+node_modules
+.git
+.gitignore
+test
+*.md
+.DS_Store
