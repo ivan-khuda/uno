@@ -235,7 +235,6 @@ export class UnoRoom {
   }
 
   addBot() {
-    console.log("here");
     if (this.status === "playing") {
       return { ok: false, error: "Cannot add bots mid-round." };
     }
