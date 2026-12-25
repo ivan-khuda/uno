@@ -209,3 +209,50 @@ test('bot fills seat and plays automatically in room', async () => {
     shutdown();
   }
 });
+
+test('resuming a session elsewhere closes the old socket with code 4001', async () => {
+  const { server, shutdown } = createUnoServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const wsUrl = `ws://127.0.0.1:${server.address().port}/ws`;
+
+  let c1, c2;
+  try {
+    c1 = await connectClient(wsUrl);
+    c1.send({ type: 'create_room', name: 'Alice' });
+    const { roomCode, sessionId } = await c1.waitFor((m) => m.type === 'joined');
+    const closed = new Promise((res) => c1.ws.addEventListener('close', res, { once: true }));
+
+    c2 = await connectClient(wsUrl);
+    c2.send({ type: 'join_room', roomCode, sessionId });
+    await c2.waitFor((m) => m.type === 'joined' && m.reconnected);
+    assert.equal((await closed).code, 4001);
+  } finally {
+    await Promise.all([c1?.close(), c2?.close()]);
+    shutdown();
+  }
+});
+
+test('failing to join a full room keeps the current seat', async () => {
+  const { server, rooms, shutdown } = createUnoServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const wsUrl = `ws://127.0.0.1:${server.address().port}/ws`;
+
+  let c1, c2;
+  try {
+    c1 = await connectClient(wsUrl);
+    c1.send({ type: 'create_room', name: 'Alice' });
+    const full = await c1.waitFor((m) => m.type === 'joined');
+    for (let i = 0; i < 9; i++) rooms.get(full.roomCode).addBot();
+
+    c2 = await connectClient(wsUrl);
+    c2.send({ type: 'create_room', name: 'Bob' });
+    const own = await c2.waitFor((m) => m.type === 'joined');
+    c2.send({ type: 'join_room', roomCode: full.roomCode });
+    const err = await c2.waitFor((m) => m.type === 'error');
+    assert.match(err.message, /Room is full/);
+    assert.ok(rooms.get(own.roomCode)?.getPlayer(own.playerId));
+  } finally {
+    await Promise.all([c1?.close(), c2?.close()]);
+    shutdown();
+  }
+});

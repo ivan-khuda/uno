@@ -29,6 +29,9 @@ const STORAGE_SOUND_KEY = 'uno_sound_enabled';
 const SESSION_ID_KEY = 'uno_session_id';
 const SESSION_ROOM_KEY = 'uno_active_room';
 
+// Sent by the server when another tab resumes this session.
+const CLOSE_SESSION_TAKEN_OVER = 4001;
+
 const appState = {
   lang: getInitialLang(),
   connStatus: 'connecting',
@@ -116,6 +119,7 @@ const els = {
   turnBanner: $('turn-banner'),
   turnText: $('turn-text'),
   turnTimerPill: $('turn-timer-pill'),
+  btnShowResults: $('btn-show-results'),
   btnPass: $('btn-pass'),
   btnUno: $('btn-uno'),
   handTray: $('hand-tray'),
@@ -415,9 +419,16 @@ function connect() {
     handleServerMessage(msg);
   });
 
-  ws.addEventListener('close', () => {
+  ws.addEventListener('close', (event) => {
     appState.connected = false;
     appState.ws = null;
+    if (event.code === CLOSE_SESSION_TAKEN_OVER) {
+      // Give up the session, or both tabs would keep kicking each other out.
+      appState.sessionId = null;
+      sessionStorage.removeItem(SESSION_ID_KEY);
+      handleServerMessage({ type: 'left_room' });
+      showToast(tr('sessionTakenOverToast'), 'info');
+    }
     setConnectionStatus('disconnected');
     if (appState.shouldAutoReconnect) {
       const delay = Math.min(8000, 600 * Math.pow(1.6, appState.reconnectAttempt));
@@ -821,7 +832,8 @@ function renderGame(s) {
     els.turnText.textContent = activePlayer ? tr('turnOther', { name: activePlayer.name }) : tr('waiting');
   }
 
-  // Pass & UNO buttons
+  // Results, Pass & UNO buttons
+  els.btnShowResults.hidden = s.status !== 'finished';
   els.btnPass.hidden = !s.you?.canPass;
   els.btnUno.disabled = !s.you?.canCallUno;
 
@@ -1129,6 +1141,10 @@ els.dialogColor.addEventListener('cancel', () => {
 });
 
 // Results dialog
+els.btnShowResults.addEventListener('click', () => {
+  if (appState.roomState?.status === 'finished') renderResults(appState.roomState);
+});
+
 els.btnNextRound.addEventListener('click', () => {
   ensureAudio();
   send({ type: 'start_game' });
