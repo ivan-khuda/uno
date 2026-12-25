@@ -1,21 +1,21 @@
-import crypto from 'node:crypto';
+import crypto from "node:crypto";
 
-export const COLORS = ['red', 'yellow', 'green', 'blue'];
+export const COLORS = ["red", "yellow", "green", "blue"];
 export const MAX_PLAYERS = 10;
 export const MIN_PLAYERS = 2;
 
-const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const AVATAR_COLORS = [
-  '#e63946',
-  '#f4a261',
-  '#2a9d8f',
-  '#457b9d',
-  '#9b5de5',
-  '#00b4d8',
-  '#f15bb5',
-  '#8ac926',
-  '#ff7b00',
-  '#5e60ce',
+  "#e63946",
+  "#f4a261",
+  "#2a9d8f",
+  "#457b9d",
+  "#9b5de5",
+  "#00b4d8",
+  "#f15bb5",
+  "#8ac926",
+  "#ff7b00",
+  "#5e60ce",
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -40,13 +40,14 @@ export function shuffle(list, randomInt = defaultRandomInt) {
 
 export function generateRoomCode(existingCodes = new Set()) {
   for (let attempt = 0; attempt < 50; attempt++) {
-    let code = '';
+    let code = "";
     for (let i = 0; i < 5; i++) {
-      code += ROOM_CODE_ALPHABET[crypto.randomInt(0, ROOM_CODE_ALPHABET.length)];
+      code +=
+        ROOM_CODE_ALPHABET[crypto.randomInt(0, ROOM_CODE_ALPHABET.length)];
     }
     if (!existingCodes.has(code)) return code;
   }
-  return crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5);
+  return crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 5);
 }
 
 export function createDeck(randomInt = defaultRandomInt) {
@@ -57,22 +58,22 @@ export function createDeck(randomInt = defaultRandomInt) {
   };
 
   for (const color of COLORS) {
-    push(color, '0');
+    push(color, "0");
     for (let n = 1; n <= 9; n++) {
       const val = String(n);
       push(color, val);
       push(color, val);
     }
     for (let i = 0; i < 2; i++) {
-      push(color, 'skip');
-      push(color, 'reverse');
-      push(color, 'draw2');
+      push(color, "skip");
+      push(color, "reverse");
+      push(color, "draw2");
     }
   }
 
   for (let i = 0; i < 4; i++) {
-    push('wild', 'wild');
-    push('wild', 'wild4');
+    push("wild", "wild");
+    push("wild", "wild4");
   }
 
   return shuffle(cards, randomInt);
@@ -80,25 +81,30 @@ export function createDeck(randomInt = defaultRandomInt) {
 
 export function cardPoints(card) {
   if (!card) return 0;
-  if (card.value === 'wild' || card.value === 'wild4') return 50;
-  if (card.value === 'skip' || card.value === 'reverse' || card.value === 'draw2') return 20;
+  if (card.value === "wild" || card.value === "wild4") return 50;
+  if (
+    card.value === "skip" ||
+    card.value === "reverse" ||
+    card.value === "draw2"
+  )
+    return 20;
   const n = Number(card.value);
   return Number.isNaN(n) ? 0 : n;
 }
 
 export function sanitizeName(name) {
-  const cleaned = String(name ?? '')
-    .replace(/\s+/g, ' ')
+  const cleaned = String(name ?? "")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 18);
-  return cleaned || 'Player';
+  return cleaned || "Player";
 }
 
 export function sanitizeSettings(patch = {}, current = DEFAULT_SETTINGS) {
   const next = { ...current };
-  if (typeof patch.isPublic === 'boolean') next.isPublic = patch.isPublic;
-  if (typeof patch.stacking === 'boolean') next.stacking = patch.stacking;
-  if (typeof patch.drawUntilPlayable === 'boolean') {
+  if (typeof patch.isPublic === "boolean") next.isPublic = patch.isPublic;
+  if (typeof patch.stacking === "boolean") next.stacking = patch.stacking;
+  if (typeof patch.drawUntilPlayable === "boolean") {
     next.drawUntilPlayable = patch.drawUntilPlayable;
   }
   if (patch.turnTimerSeconds !== undefined) {
@@ -110,13 +116,16 @@ export function sanitizeSettings(patch = {}, current = DEFAULT_SETTINGS) {
 }
 
 export function formatCardLabel(card) {
-  if (!card) return '';
-  const colorName = card.color === 'wild' ? 'Wild' : card.color[0].toUpperCase() + card.color.slice(1);
-  if (card.value === 'draw2') return `${colorName} +2`;
-  if (card.value === 'wild4') return 'Wild +4';
-  if (card.value === 'wild') return 'Wild';
-  if (card.value === 'skip') return `${colorName} Skip`;
-  if (card.value === 'reverse') return `${colorName} Reverse`;
+  if (!card) return "";
+  const colorName =
+    card.color === "wild"
+      ? "Wild"
+      : card.color[0].toUpperCase() + card.color.slice(1);
+  if (card.value === "draw2") return `${colorName} +2`;
+  if (card.value === "wild4") return "Wild +4";
+  if (card.value === "wild") return "Wild";
+  if (card.value === "skip") return `${colorName} Skip`;
+  if (card.value === "reverse") return `${colorName} Reverse`;
   return `${colorName} ${card.value}`;
 }
 
@@ -132,11 +141,11 @@ export function canPlayCard(card, game, settings) {
 
   if (game.pendingDraw > 0) {
     if (!settings.stacking) return false;
-    if (game.pendingDrawType === 'draw2') {
-      return card.value === 'draw2' || card.value === 'wild4';
+    if (game.pendingDrawType === "draw2") {
+      return card.value === "draw2" || card.value === "wild4";
     }
-    if (game.pendingDrawType === 'wild4') {
-      return card.value === 'wild4';
+    if (game.pendingDrawType === "wild4") {
+      return card.value === "wild4";
     }
     return false;
   }
@@ -145,7 +154,7 @@ export function canPlayCard(card, game, settings) {
     return false;
   }
 
-  if (card.color === 'wild') return true;
+  if (card.color === "wild") return true;
   if (card.color === game.currentColor) return true;
   if (card.value === top.value) return true;
   return false;
@@ -155,7 +164,7 @@ export class UnoRoom {
   constructor(code, hostPlayer, settings = {}, randomInt = defaultRandomInt) {
     this.code = code;
     this.randomInt = randomInt;
-    this.status = 'lobby'; // 'lobby' | 'playing' | 'finished'
+    this.status = "lobby"; // 'lobby' | 'playing' | 'finished'
     this.settings = sanitizeSettings(settings, DEFAULT_SETTINGS);
     this.players = [];
     this.hostId = hostPlayer.id;
@@ -181,11 +190,12 @@ export class UnoRoom {
   }
 
   getCurrentPlayer() {
-    if (this.status !== 'playing' || !this.game || this.players.length === 0) return null;
+    if (this.status !== "playing" || !this.game || this.players.length === 0)
+      return null;
     return this.players[this.game.currentIndex] || null;
   }
 
-  addLog(text, kind = 'info') {
+  addLog(text, kind = "info") {
     this.logs.push({ id: ++this.eventSeq, text, kind, at: Date.now() });
     if (this.logs.length > 35) this.logs.shift();
   }
@@ -197,7 +207,7 @@ export class UnoRoom {
 
   addPlayer({ id, sessionId, name, isBot = false }) {
     if (this.players.length >= MAX_PLAYERS) {
-      return { ok: false, error: 'Room is full (max 10 players).' };
+      return { ok: false, error: "Room is full (max 10 players)." };
     }
     const usedColors = new Set(this.players.map((p) => p.avatarColor));
     const avatarColor =
@@ -220,22 +230,34 @@ export class UnoRoom {
 
     this.players.push(player);
     this.updatedAt = Date.now();
-    this.addLog(`${player.name} joined the room.`, 'join');
+    this.addLog(`${player.name} joined the room.`, "join");
     return { ok: true, player };
   }
 
   addBot() {
-    if (this.status === 'playing') {
-      return { ok: false, error: 'Cannot add bots mid-round.' };
+    console.log("here");
+    if (this.status === "playing") {
+      return { ok: false, error: "Cannot add bots mid-round." };
     }
     if (this.players.length >= MAX_PLAYERS) {
-      return { ok: false, error: 'Room is full.' };
+      return { ok: false, error: "Room is full." };
     }
-    const botNames = ['Nova', 'Pip', 'Echo', 'Zed', 'Milo', 'Luna', 'Koda', 'Vex', 'Sora'];
+    const botNames = [
+      "Nova",
+      "Pip",
+      "Echo",
+      "Zed",
+      "Milo",
+      "Luna",
+      "Koda",
+      "Vex",
+      "Sora",
+    ];
     const existingNames = new Set(this.players.map((p) => p.name));
     const name =
-      botNames.find((n) => !existingNames.has(n)) || `Bot ${this.botSeq}`;
-    const id = `bot_${this.botSeq++}_${crypto.randomBytes(3).toString('hex')}`;
+      botNames.find((n) => !existingNames.has(`${n} (Bot)`)) ||
+      `Bot ${this.botSeq}`;
+    const id = `bot_${this.botSeq++}_${crypto.randomBytes(3).toString("hex")}`;
     return this.addPlayer({
       id,
       sessionId: `bot_session_${id}`,
@@ -246,10 +268,10 @@ export class UnoRoom {
 
   updateSettings(requesterId, patch) {
     if (requesterId !== this.hostId) {
-      return { ok: false, error: 'Only the host can change room settings.' };
+      return { ok: false, error: "Only the host can change room settings." };
     }
-    if (this.status === 'playing') {
-      return { ok: false, error: 'Cannot change settings during a round.' };
+    if (this.status === "playing") {
+      return { ok: false, error: "Cannot change settings during a round." };
     }
     this.settings = sanitizeSettings(patch, this.settings);
     this.updatedAt = Date.now();
@@ -258,48 +280,49 @@ export class UnoRoom {
 
   kickPlayer(requesterId, targetId) {
     if (requesterId !== this.hostId) {
-      return { ok: false, error: 'Only the host can kick players.' };
+      return { ok: false, error: "Only the host can kick players." };
     }
     if (targetId === requesterId) {
-      return { ok: false, error: 'You cannot kick yourself.' };
+      return { ok: false, error: "You cannot kick yourself." };
     }
-    if (this.status === 'playing') {
-      return { ok: false, error: 'Cannot kick players during a round.' };
+    if (this.status === "playing") {
+      return { ok: false, error: "Cannot kick players during a round." };
     }
-    return this.removePlayer(targetId, 'was kicked by the host.');
+    return this.removePlayer(targetId, "was kicked by the host.");
   }
 
-  removePlayer(playerId, reason = 'left the room.') {
+  removePlayer(playerId, reason = "left the room.") {
     const idx = this.players.findIndex((p) => p.id === playerId);
-    if (idx === -1) return { ok: false, error: 'Player not found.' };
+    if (idx === -1) return { ok: false, error: "Player not found." };
 
     const [removed] = this.players.splice(idx, 1);
-    this.addLog(`${removed.name} ${reason}`, 'leave');
+    this.addLog(`${removed.name} ${reason}`, "leave");
     this.updatedAt = Date.now();
 
     if (this.hostId === playerId) {
-      const nextHuman = this.players.find((p) => !p.isBot) || this.players[0] || null;
+      const nextHuman =
+        this.players.find((p) => !p.isBot) || this.players[0] || null;
       this.hostId = nextHuman ? nextHuman.id : null;
       if (nextHuman) {
-        this.addLog(`${nextHuman.name} is now the host.`, 'info');
+        this.addLog(`${nextHuman.name} is now the host.`, "info");
       }
     }
 
-    if (this.status === 'playing' && this.game) {
+    if (this.status === "playing" && this.game) {
       if (removed.hand.length > 0) {
         this.game.drawPile = shuffle(
           this.game.drawPile.concat(removed.hand),
-          this.randomInt
+          this.randomInt,
         );
         removed.hand = [];
       }
 
       if (this.players.length < MIN_PLAYERS) {
-        this.status = 'lobby';
+        this.status = "lobby";
         this.game = null;
         this.roundResult = null;
-        this.addLog('Not enough players — returned to lobby.', 'warn');
-        this.setLastEvent('info', 'Round ended: not enough players');
+        this.addLog("Not enough players — returned to lobby.", "warn");
+        this.setLastEvent("info", "Round ended: not enough players");
         return { ok: true, removed, roundAborted: true };
       }
 
@@ -307,9 +330,10 @@ export class UnoRoom {
         this.game.currentIndex -= 1;
       } else if (idx === this.game.currentIndex) {
         this.game.drawnPlayableCardId = null;
-        if (this.game.currentIndex >= this.players.length) {
-          this.game.currentIndex = 0;
-        }
+        // Clockwise, the next player has shifted into the removed seat.
+        const n = this.players.length;
+        this.game.currentIndex =
+          this.game.direction === 1 ? idx % n : (idx - 1 + n) % n;
         this.#resetTurnDeadline();
       }
     }
@@ -324,7 +348,7 @@ export class UnoRoom {
       const top = this.game.discardPile.pop();
       this.game.drawPile = shuffle(this.game.discardPile, this.randomInt);
       this.game.discardPile = [top];
-      this.addLog('Reshuffled the discard pile into the deck.', 'info');
+      this.addLog("Reshuffled the discard pile into the deck.", "info");
     }
     return this.game.drawPile.pop() || null;
   }
@@ -333,7 +357,7 @@ export class UnoRoom {
     const n = this.players.length;
     if (n === 0) return;
     this.game.currentIndex =
-      ((this.game.currentIndex + this.game.direction * steps) % n + n) % n;
+      (((this.game.currentIndex + this.game.direction * steps) % n) + n) % n;
     this.game.drawnPlayableCardId = null;
     this.#resetTurnDeadline();
   }
@@ -346,13 +370,13 @@ export class UnoRoom {
 
   startGame(requesterId) {
     if (requesterId && requesterId !== this.hostId) {
-      return { ok: false, error: 'Only the host can start the game.' };
+      return { ok: false, error: "Only the host can start the game." };
     }
     if (this.players.length < MIN_PLAYERS) {
-      return { ok: false, error: 'Need at least 2 players to start.' };
+      return { ok: false, error: "Need at least 2 players to start." };
     }
-    if (this.status === 'playing') {
-      return { ok: false, error: 'Game is already in progress.' };
+    if (this.status === "playing") {
+      return { ok: false, error: "Game is already in progress." };
     }
 
     const deck = createDeck(this.randomInt);
@@ -369,19 +393,19 @@ export class UnoRoom {
 
     // Flip opening card; official rule forbids starting on Wild Draw Four.
     let opening = deck.pop();
-    while (opening && opening.value === 'wild4') {
+    while (opening && opening.value === "wild4") {
       const insertAt = this.randomInt(deck.length + 1);
       deck.splice(insertAt, 0, opening);
       opening = deck.pop();
     }
 
     const initialColor =
-      opening.color === 'wild'
+      opening.color === "wild"
         ? COLORS[this.randomInt(COLORS.length)]
         : opening.color;
 
     this.roundNumber += 1;
-    this.status = 'playing';
+    this.status = "playing";
     this.roundResult = null;
     this.game = {
       drawPile: deck,
@@ -396,38 +420,41 @@ export class UnoRoom {
     };
 
     const openingText =
-      opening.color === 'wild'
+      opening.color === "wild"
         ? `Opening card is Wild — color is ${initialColor.toUpperCase()}!`
         : `Opening card is ${formatCardLabel(opening)}.`;
-    this.addLog(`Round ${this.roundNumber} started! ${openingText}`, 'start');
-    this.setLastEvent('start', `Round ${this.roundNumber}!`, {
+    this.addLog(`Round ${this.roundNumber} started! ${openingText}`, "start");
+    this.setLastEvent("start", `Round ${this.roundNumber}!`, {
       color: initialColor,
     });
 
     const first = this.players[0];
-    if (opening.value === 'skip') {
-      this.addLog(`${first.name} is skipped by the opening card!`, 'action');
-      this.setLastEvent('skip', `${first.name} SKIPPED!`);
+    if (opening.value === "skip") {
+      this.addLog(`${first.name} is skipped by the opening card!`, "action");
+      this.setLastEvent("skip", `${first.name} SKIPPED!`);
       this.#advanceIndex(1);
-    } else if (opening.value === 'reverse') {
+    } else if (opening.value === "reverse") {
       this.game.direction = -1;
-      this.addLog('Opening Reverse! Direction is counter-clockwise.', 'action');
-      this.setLastEvent('reverse', 'REVERSE!');
+      this.addLog("Opening Reverse! Direction is counter-clockwise.", "action");
+      this.setLastEvent("reverse", "REVERSE!");
       if (this.players.length > 2) {
         this.game.currentIndex = this.players.length - 1;
       }
       this.#resetTurnDeadline();
-    } else if (opening.value === 'draw2') {
+    } else if (opening.value === "draw2") {
       if (this.settings.stacking) {
         this.game.pendingDraw = 2;
-        this.game.pendingDrawType = 'draw2';
-        this.addLog(`${first.name} faces an opening +2 (stack or draw)!`, 'action');
-        this.setLastEvent('draw2', 'OPENING +2!');
+        this.game.pendingDrawType = "draw2";
+        this.addLog(
+          `${first.name} faces an opening +2 (stack or draw)!`,
+          "action",
+        );
+        this.setLastEvent("draw2", "OPENING +2!");
         this.#resetTurnDeadline();
       } else {
         this.#forceDraw(first, 2);
-        this.addLog(`${first.name} draws 2 and is skipped!`, 'action');
-        this.setLastEvent('draw2', `${first.name} +2`);
+        this.addLog(`${first.name} draws 2 and is skipped!`, "action");
+        this.setLastEvent("draw2", `${first.name} +2`);
         this.#advanceIndex(1);
       }
     } else {
@@ -439,17 +466,17 @@ export class UnoRoom {
 
   returnToLobby(requesterId) {
     if (requesterId && requesterId !== this.hostId) {
-      return { ok: false, error: 'Only the host can return to the lobby.' };
+      return { ok: false, error: "Only the host can return to the lobby." };
     }
-    this.status = 'lobby';
+    this.status = "lobby";
     this.game = null;
     this.roundResult = null;
     for (const p of this.players) {
       p.hand = [];
       p.calledUno = false;
     }
-    this.addLog('Returned to the room lobby.', 'info');
-    this.setLastEvent('info', 'Back in lobby');
+    this.addLog("Returned to the room lobby.", "info");
+    this.setLastEvent("info", "Back in lobby");
     return { ok: true };
   }
 
@@ -466,28 +493,31 @@ export class UnoRoom {
   }
 
   playCard(playerId, cardId, chosenColor = null) {
-    if (this.status !== 'playing' || !this.game) {
-      return { ok: false, error: 'Game is not active.' };
+    if (this.status !== "playing" || !this.game) {
+      return { ok: false, error: "Game is not active." };
     }
     const current = this.getCurrentPlayer();
     if (!current || current.id !== playerId) {
-      return { ok: false, error: 'It is not your turn.' };
+      return { ok: false, error: "It is not your turn." };
     }
 
     const cardIdx = current.hand.findIndex((c) => c.id === cardId);
     if (cardIdx === -1) {
-      return { ok: false, error: 'Card not found in your hand.' };
+      return { ok: false, error: "Card not found in your hand." };
     }
     const card = current.hand[cardIdx];
 
     if (!canPlayCard(card, this.game, this.settings)) {
-      return { ok: false, error: 'That card cannot be played right now.' };
+      return { ok: false, error: "That card cannot be played right now." };
     }
 
     let nextColor = card.color;
-    if (card.color === 'wild') {
+    if (card.color === "wild") {
       if (!COLORS.includes(chosenColor)) {
-        return { ok: false, error: 'Please pick a valid color for the Wild card.' };
+        return {
+          ok: false,
+          error: "Please pick a valid color for the Wild card.",
+        };
       }
       nextColor = chosenColor;
     }
@@ -499,16 +529,19 @@ export class UnoRoom {
     this.game.drawnPlayableCardId = null;
 
     const cardDesc =
-      card.color === 'wild'
+      card.color === "wild"
         ? `${formatCardLabel(card)} → ${nextColor.toUpperCase()}`
         : formatCardLabel(card);
-    this.addLog(`${current.name} played ${cardDesc}.`, 'play');
+    this.addLog(`${current.name} played ${cardDesc}.`, "play");
 
     // Win check
     if (current.hand.length === 0) {
       let roundPoints = 0;
       const breakdown = this.players.map((p) => {
-        const pts = p.id === current.id ? 0 : p.hand.reduce((s, c) => s + cardPoints(c), 0);
+        const pts =
+          p.id === current.id
+            ? 0
+            : p.hand.reduce((s, c) => s + cardPoints(c), 0);
         roundPoints += pts;
         return {
           id: p.id,
@@ -522,7 +555,7 @@ export class UnoRoom {
 
       current.score += roundPoints;
       current.wins += 1;
-      this.status = 'finished';
+      this.status = "finished";
       this.game.turnEndsAt = null;
       this.roundResult = {
         roundNumber: this.roundNumber,
@@ -533,8 +566,13 @@ export class UnoRoom {
         winningCard: card,
         breakdown,
       };
-      this.addLog(`${current.name} won Round ${this.roundNumber} (+${roundPoints} pts)!`, 'win');
-      this.setLastEvent('win', `${current.name} WINS!`, { winnerId: current.id });
+      this.addLog(
+        `${current.name} won Round ${this.roundNumber} (+${roundPoints} pts)!`,
+        "win",
+      );
+      this.setLastEvent("win", `${current.name} WINS!`, {
+        winnerId: current.id,
+      });
       return { ok: true, won: true, card };
     }
 
@@ -544,65 +582,92 @@ export class UnoRoom {
     }
 
     // Special card effects
-    if (card.value === 'skip') {
-      const skipped = this.players[
-        ((this.game.currentIndex + this.game.direction) % this.players.length + this.players.length) %
-          this.players.length
-      ];
-      this.addLog(`${skipped.name} is skipped!`, 'action');
-      this.setLastEvent('skip', `SKIP ${skipped.name}!`, { color: nextColor });
+    if (card.value === "skip") {
+      const skipped =
+        this.players[
+          (((this.game.currentIndex + this.game.direction) %
+            this.players.length) +
+            this.players.length) %
+            this.players.length
+        ];
+      this.addLog(`${skipped.name} is skipped!`, "action");
+      this.setLastEvent("skip", `SKIP ${skipped.name}!`, { color: nextColor });
       this.#advanceIndex(2);
-    } else if (card.value === 'reverse') {
+    } else if (card.value === "reverse") {
       this.game.direction *= -1;
       if (this.players.length === 2) {
-        this.addLog(`Reverse acts as Skip — ${current.name} goes again!`, 'action');
-        this.setLastEvent('reverse', 'REVERSE → AGAIN!', { color: nextColor });
+        this.addLog(
+          `Reverse acts as Skip — ${current.name} goes again!`,
+          "action",
+        );
+        this.setLastEvent("reverse", "REVERSE → AGAIN!", { color: nextColor });
         this.#advanceIndex(2);
       } else {
-        const dirLabel = this.game.direction === 1 ? 'clockwise' : 'counter-clockwise';
-        this.addLog(`Direction reversed (${dirLabel})!`, 'action');
-        this.setLastEvent('reverse', 'REVERSE!', { color: nextColor });
+        const dirLabel =
+          this.game.direction === 1 ? "clockwise" : "counter-clockwise";
+        this.addLog(`Direction reversed (${dirLabel})!`, "action");
+        this.setLastEvent("reverse", "REVERSE!", { color: nextColor });
         this.#advanceIndex(1);
       }
-    } else if (card.value === 'draw2') {
+    } else if (card.value === "draw2") {
       if (this.settings.stacking) {
         this.game.pendingDraw += 2;
-        this.game.pendingDrawType = 'draw2';
-        this.addLog(`Draw stack is now +${this.game.pendingDraw}!`, 'action');
-        this.setLastEvent('draw2', `+${this.game.pendingDraw} STACK!`, { color: nextColor });
+        this.game.pendingDrawType = "draw2";
+        this.addLog(`Draw stack is now +${this.game.pendingDraw}!`, "action");
+        this.setLastEvent("draw2", `+${this.game.pendingDraw} STACK!`, {
+          color: nextColor,
+        });
         this.#advanceIndex(1);
       } else {
         const targetIdx =
-          ((this.game.currentIndex + this.game.direction) % this.players.length + this.players.length) %
+          (((this.game.currentIndex + this.game.direction) %
+            this.players.length) +
+            this.players.length) %
           this.players.length;
         const target = this.players[targetIdx];
         const got = this.#forceDraw(target, 2);
-        this.addLog(`${target.name} drew ${got} and was skipped!`, 'action');
-        this.setLastEvent('draw2', `${target.name} +${got}!`, { color: nextColor });
+        this.addLog(`${target.name} drew ${got} and was skipped!`, "action");
+        this.setLastEvent("draw2", `${target.name} +${got}!`, {
+          color: nextColor,
+        });
         this.#advanceIndex(2);
       }
-    } else if (card.value === 'wild4') {
+    } else if (card.value === "wild4") {
       if (this.settings.stacking) {
         this.game.pendingDraw += 4;
-        this.game.pendingDrawType = 'wild4';
-        this.addLog(`Draw stack is now +${this.game.pendingDraw}! Color: ${nextColor.toUpperCase()}.`, 'action');
-        this.setLastEvent('wild4', `+${this.game.pendingDraw} WILD!`, { color: nextColor });
+        this.game.pendingDrawType = "wild4";
+        this.addLog(
+          `Draw stack is now +${this.game.pendingDraw}! Color: ${nextColor.toUpperCase()}.`,
+          "action",
+        );
+        this.setLastEvent("wild4", `+${this.game.pendingDraw} WILD!`, {
+          color: nextColor,
+        });
         this.#advanceIndex(1);
       } else {
         const targetIdx =
-          ((this.game.currentIndex + this.game.direction) % this.players.length + this.players.length) %
+          (((this.game.currentIndex + this.game.direction) %
+            this.players.length) +
+            this.players.length) %
           this.players.length;
         const target = this.players[targetIdx];
         const got = this.#forceDraw(target, 4);
-        this.addLog(`${target.name} drew ${got} and was skipped! Color: ${nextColor.toUpperCase()}.`, 'action');
-        this.setLastEvent('wild4', `${target.name} +${got}!`, { color: nextColor });
+        this.addLog(
+          `${target.name} drew ${got} and was skipped! Color: ${nextColor.toUpperCase()}.`,
+          "action",
+        );
+        this.setLastEvent("wild4", `${target.name} +${got}!`, {
+          color: nextColor,
+        });
         this.#advanceIndex(2);
       }
-    } else if (card.value === 'wild') {
-      this.setLastEvent('wild', `${nextColor.toUpperCase()}!`, { color: nextColor });
+    } else if (card.value === "wild") {
+      this.setLastEvent("wild", `${nextColor.toUpperCase()}!`, {
+        color: nextColor,
+      });
       this.#advanceIndex(1);
     } else {
-      this.setLastEvent('play', cardDesc, { color: nextColor });
+      this.setLastEvent("play", cardDesc, { color: nextColor });
       this.#advanceIndex(1);
     }
 
@@ -610,15 +675,15 @@ export class UnoRoom {
   }
 
   drawCard(playerId) {
-    if (this.status !== 'playing' || !this.game) {
-      return { ok: false, error: 'Game is not active.' };
+    if (this.status !== "playing" || !this.game) {
+      return { ok: false, error: "Game is not active." };
     }
     const current = this.getCurrentPlayer();
     if (!current || current.id !== playerId) {
-      return { ok: false, error: 'It is not your turn.' };
+      return { ok: false, error: "It is not your turn." };
     }
     if (this.game.drawnPlayableCardId) {
-      return { ok: false, error: 'Play the drawn card or pass your turn.' };
+      return { ok: false, error: "Play the drawn card or pass your turn." };
     }
 
     // Resolving a penalty stack (+2 / +4)
@@ -627,8 +692,8 @@ export class UnoRoom {
       const drawn = this.#forceDraw(current, penalty);
       this.game.pendingDraw = 0;
       this.game.pendingDrawType = null;
-      this.addLog(`${current.name} drew ${drawn} penalty cards!`, 'action');
-      this.setLastEvent('penalty', `${current.name} +${drawn}!`);
+      this.addLog(`${current.name} drew ${drawn} penalty cards!`, "action");
+      this.setLastEvent("penalty", `${current.name} +${drawn}!`);
       this.#advanceIndex(1);
       return { ok: true, drawnCount: drawn, canPlayDrawn: false };
     }
@@ -651,16 +716,24 @@ export class UnoRoom {
       if (playableCard) {
         this.game.drawnPlayableCardId = playableCard.id;
         this.addLog(
-          `${current.name} drew ${drawnCount} card${drawnCount === 1 ? '' : 's'} (playable!).`,
-          'draw'
+          `${current.name} drew ${drawnCount} card${drawnCount === 1 ? "" : "s"} (playable!).`,
+          "draw",
         );
-        this.setLastEvent('draw', `${current.name} drew ${drawnCount}`);
+        this.setLastEvent("draw", `${current.name} drew ${drawnCount}`);
         this.#resetTurnDeadline();
-        return { ok: true, drawnCount, canPlayDrawn: true, drawnCard: playableCard };
+        return {
+          ok: true,
+          drawnCount,
+          canPlayDrawn: true,
+          drawnCard: playableCard,
+        };
       }
 
-      this.addLog(`${current.name} drew ${drawnCount} card${drawnCount === 1 ? '' : 's'} and passed.`, 'draw');
-      this.setLastEvent('draw', `${current.name} drew ${drawnCount}`);
+      this.addLog(
+        `${current.name} drew ${drawnCount} card${drawnCount === 1 ? "" : "s"} and passed.`,
+        "draw",
+      );
+      this.setLastEvent("draw", `${current.name} drew ${drawnCount}`);
       this.#advanceIndex(1);
       return { ok: true, drawnCount, canPlayDrawn: false };
     }
@@ -668,7 +741,7 @@ export class UnoRoom {
     // Standard single draw
     const card = this.#drawOneCard();
     if (!card) {
-      this.addLog(`Deck empty — ${current.name} passes.`, 'draw');
+      this.addLog(`Deck empty — ${current.name} passes.`, "draw");
       this.#advanceIndex(1);
       return { ok: true, drawnCount: 0, canPlayDrawn: false };
     }
@@ -678,74 +751,84 @@ export class UnoRoom {
 
     if (canPlayCard(card, this.game, this.settings)) {
       this.game.drawnPlayableCardId = card.id;
-      this.addLog(`${current.name} drew a card.`, 'draw');
-      this.setLastEvent('draw', `${current.name} drew 1`);
+      this.addLog(`${current.name} drew a card.`, "draw");
+      this.setLastEvent("draw", `${current.name} drew 1`);
       this.#resetTurnDeadline();
       return { ok: true, drawnCount: 1, canPlayDrawn: true, drawnCard: card };
     }
 
-    this.addLog(`${current.name} drew a card and passed.`, 'draw');
-    this.setLastEvent('draw', `${current.name} drew 1`);
+    this.addLog(`${current.name} drew a card and passed.`, "draw");
+    this.setLastEvent("draw", `${current.name} drew 1`);
     this.#advanceIndex(1);
     return { ok: true, drawnCount: 1, canPlayDrawn: false };
   }
 
   passTurn(playerId) {
-    if (this.status !== 'playing' || !this.game) {
-      return { ok: false, error: 'Game is not active.' };
+    if (this.status !== "playing" || !this.game) {
+      return { ok: false, error: "Game is not active." };
     }
     const current = this.getCurrentPlayer();
     if (!current || current.id !== playerId) {
-      return { ok: false, error: 'It is not your turn.' };
+      return { ok: false, error: "It is not your turn." };
     }
     if (!this.game.drawnPlayableCardId) {
-      return { ok: false, error: 'You must draw a card first.' };
+      return { ok: false, error: "You must draw a card first." };
     }
 
-    this.addLog(`${current.name} kept the drawn card and passed.`, 'draw');
+    this.addLog(`${current.name} kept the drawn card and passed.`, "draw");
     this.#advanceIndex(1);
     return { ok: true };
   }
 
   callUno(playerId) {
-    if (this.status !== 'playing' || !this.game) {
-      return { ok: false, error: 'Game is not active.' };
+    if (this.status !== "playing" || !this.game) {
+      return { ok: false, error: "Game is not active." };
     }
     const player = this.getPlayer(playerId);
-    if (!player) return { ok: false, error: 'Player not found.' };
+    if (!player) return { ok: false, error: "Player not found." };
 
     const isMyTurn = this.getCurrentPlayer()?.id === playerId;
-    const eligible = player.hand.length === 1 || (player.hand.length === 2 && isMyTurn);
+    const eligible =
+      player.hand.length === 1 || (player.hand.length === 2 && isMyTurn);
     if (!eligible) {
-      return { ok: false, error: 'You can only call UNO with 1 card (or 2 on your turn).' };
+      return {
+        ok: false,
+        error: "You can only call UNO with 1 card (or 2 on your turn).",
+      };
     }
     if (player.calledUno) {
       return { ok: true, already: true };
     }
 
     player.calledUno = true;
-    this.addLog(`${player.name} shouted UNO!`, 'uno');
-    this.setLastEvent('uno', `${player.name}: UNO!`, { playerId: player.id });
+    this.addLog(`${player.name} shouted UNO!`, "uno");
+    this.setLastEvent("uno", `${player.name}: UNO!`, { playerId: player.id });
     return { ok: true };
   }
 
   catchUno(callerId, targetId) {
-    if (this.status !== 'playing' || !this.game) {
-      return { ok: false, error: 'Game is not active.' };
+    if (this.status !== "playing" || !this.game) {
+      return { ok: false, error: "Game is not active." };
     }
     const caller = this.getPlayer(callerId);
     const target = this.getPlayer(targetId);
-    if (!caller || !target) return { ok: false, error: 'Player not found.' };
+    if (!caller || !target) return { ok: false, error: "Player not found." };
     if (caller.id === target.id) {
-      return { ok: false, error: 'You cannot catch yourself.' };
+      return { ok: false, error: "You cannot catch yourself." };
     }
     if (target.hand.length !== 1 || target.calledUno) {
-      return { ok: false, error: `${target.name} is not vulnerable to a UNO catch.` };
+      return {
+        ok: false,
+        error: `${target.name} is not vulnerable to a UNO catch.`,
+      };
     }
 
     const drawn = this.#forceDraw(target, 2);
-    this.addLog(`${caller.name} caught ${target.name} without UNO (+${drawn} penalty)!`, 'uno');
-    this.setLastEvent('caught', `CAUGHT ${target.name}! +${drawn}`, {
+    this.addLog(
+      `${caller.name} caught ${target.name} without UNO (+${drawn} penalty)!`,
+      "uno",
+    );
+    this.setLastEvent("caught", `CAUGHT ${target.name}! +${drawn}`, {
       callerId: caller.id,
       targetId: target.id,
     });
@@ -753,17 +836,17 @@ export class UnoRoom {
   }
 
   handleTurnTimeout() {
-    if (this.status !== 'playing' || !this.game) return false;
+    if (this.status !== "playing" || !this.game) return false;
     const current = this.getCurrentPlayer();
     if (!current) return false;
 
     if (this.game.drawnPlayableCardId) {
-      this.addLog(`${current.name} timed out — kept drawn card.`, 'warn');
+      this.addLog(`${current.name} timed out — kept drawn card.`, "warn");
       this.#advanceIndex(1);
       return true;
     }
 
-    this.addLog(`${current.name} timed out — auto-drawing.`, 'warn');
+    this.addLog(`${current.name} timed out — auto-drawing.`, "warn");
     const result = this.drawCard(current.id);
     if (result.ok && result.canPlayDrawn) {
       this.passTurn(current.id);
@@ -772,24 +855,27 @@ export class UnoRoom {
   }
 
   chooseBotAction(botId) {
-    if (this.status !== 'playing' || !this.game) return null;
+    if (this.status !== "playing" || !this.game) return null;
     const bot = this.getPlayer(botId);
     if (!bot || !bot.isBot) return null;
     const current = this.getCurrentPlayer();
     if (!current || current.id !== botId) return null;
 
-    const playable = bot.hand.filter((c) => canPlayCard(c, this.game, this.settings));
+    const playable = bot.hand.filter((c) =>
+      canPlayCard(c, this.game, this.settings),
+    );
     if (playable.length === 0) {
-      if (this.game.drawnPlayableCardId) return { action: 'pass' };
-      return { action: 'draw' };
+      if (this.game.drawnPlayableCardId) return { action: "pass" };
+      return { action: "draw" };
     }
 
     // Prefer non-wild cards first so wilds are saved; slightly prefer matching action/draw cards.
     playable.sort((a, b) => {
       const score = (c) => {
-        if (c.value === 'wild4') return 0;
-        if (c.value === 'wild') return 1;
-        if (c.value === 'draw2' || c.value === 'skip' || c.value === 'reverse') return 3;
+        if (c.value === "wild4") return 0;
+        if (c.value === "wild") return 1;
+        if (c.value === "draw2" || c.value === "skip" || c.value === "reverse")
+          return 3;
         return 2;
       };
       return score(b) - score(a);
@@ -797,7 +883,7 @@ export class UnoRoom {
 
     const chosen = playable[0];
     let chosenColor = null;
-    if (chosen.color === 'wild') {
+    if (chosen.color === "wild") {
       const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
       for (const c of bot.hand) {
         if (counts[c.color] !== undefined) counts[c.color] += 1;
@@ -806,7 +892,7 @@ export class UnoRoom {
     }
 
     return {
-      action: 'play',
+      action: "play",
       cardId: chosen.id,
       chosenColor,
       callUnoFirst: bot.hand.length === 2,
@@ -819,7 +905,7 @@ export class UnoRoom {
       status: this.status,
       playerCount: this.players.length,
       maxPlayers: MAX_PLAYERS,
-      hostName: this.getPlayer(this.hostId)?.name || 'Host',
+      hostName: this.getPlayer(this.hostId)?.name || "Host",
       settings: {
         stacking: this.settings.stacking,
         drawUntilPlayable: this.settings.drawUntilPlayable,
@@ -835,15 +921,13 @@ export class UnoRoom {
     const isMyTurn = Boolean(viewer && current && viewer.id === current.id);
 
     const playableCardIds =
-      isMyTurn && this.status === 'playing' && this.game
+      isMyTurn && this.status === "playing" && this.game
         ? viewer.hand
             .filter((c) => canPlayCard(c, this.game, this.settings))
             .map((c) => c.id)
         : [];
 
-    const recentDiscards = this.game
-      ? this.game.discardPile.slice(-4)
-      : [];
+    const recentDiscards = this.game ? this.game.discardPile.slice(-4) : [];
 
     return {
       roomCode: this.code,
@@ -861,12 +945,18 @@ export class UnoRoom {
             hand: viewer.hand,
             playableCardIds,
             canCallUno:
-              this.status === 'playing' &&
+              this.status === "playing" &&
               !viewer.calledUno &&
-              (viewer.hand.length === 1 || (viewer.hand.length === 2 && isMyTurn)),
-            mustDrawOrStack: Boolean(isMyTurn && this.game && this.game.pendingDraw > 0),
-            canPass: Boolean(isMyTurn && this.game && this.game.drawnPlayableCardId),
-            drawnPlayableCardId: isMyTurn && this.game ? this.game.drawnPlayableCardId : null,
+              (viewer.hand.length === 1 ||
+                (viewer.hand.length === 2 && isMyTurn)),
+            mustDrawOrStack: Boolean(
+              isMyTurn && this.game && this.game.pendingDraw > 0,
+            ),
+            canPass: Boolean(
+              isMyTurn && this.game && this.game.drawnPlayableCardId,
+            ),
+            drawnPlayableCardId:
+              isMyTurn && this.game ? this.game.drawnPlayableCardId : null,
           }
         : null,
       players: this.players.map((p) => ({
@@ -878,7 +968,8 @@ export class UnoRoom {
         connected: p.connected,
         handCount: p.hand.length,
         calledUno: p.calledUno,
-        unoVulnerable: this.status === 'playing' && p.hand.length === 1 && !p.calledUno,
+        unoVulnerable:
+          this.status === "playing" && p.hand.length === 1 && !p.calledUno,
         score: p.score,
         wins: p.wins,
       })),

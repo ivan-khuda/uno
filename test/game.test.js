@@ -201,3 +201,25 @@ test('draw pile reshuffles discard pile automatically when exhausted', () => {
   assert.equal(room.game.discardPile.length, 1);
   assert.equal(room.game.discardPile[0].id, 'top');
 });
+
+test('when the current player leaves, the turn follows the play direction', () => {
+  const nextAfterLeaving = (leaverIndex, direction) => {
+    const room = makeRoom(4);
+    room.startGame('p1');
+    room.game.currentIndex = leaverIndex;
+    room.game.direction = direction;
+    room.removePlayer(`p${leaverIndex + 1}`);
+    return room.getCurrentPlayer().id;
+  };
+
+  assert.equal(nextAfterLeaving(2, 1), 'p4');
+  assert.equal(nextAfterLeaving(3, 1), 'p1');
+  assert.equal(nextAfterLeaving(2, -1), 'p2');
+  assert.equal(nextAfterLeaving(0, -1), 'p4');
+});
+
+test('bots get distinct names', () => {
+  const room = makeRoom(1);
+  for (let i = 0; i < 9; i++) room.addBot();
+  assert.equal(new Set(room.players.map((p) => p.name)).size, 10);
+});
